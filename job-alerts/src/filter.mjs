@@ -34,6 +34,10 @@ export function evaluate(item, p, { now = Date.now(), titleMustInclude = [] } = 
 
   if (p.exclude(title)) return { ok: false, reason: 'excluida' };
 
+  if (p.minBudgetUsd && Number.isFinite(item.budgetUsd) && item.budgetUsd < p.minBudgetUsd) {
+    return { ok: false, reason: 'presupuesto bajo' };
+  }
+
   if (p.locations && item.location) {
     if (!p.locAllow(item.location) && p.locBlock(item.location)) {
       return { ok: false, reason: 'ubicación' };

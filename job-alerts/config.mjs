@@ -82,6 +82,8 @@ export default {
       highPriority: ['react', 'next.js', 'nextjs', 'landing page', 'logo', 'apparel', 'merch', 'dtf', 't-shirt'],
       searchDescription: true,
       maxAgeDays: 3,
+      // Descarta proyectos cuyo presupuesto máximo sea menor a esto (en USD, cuando se conoce).
+      minBudgetUsd: 50,
       locations: null, // sin filtro de ubicación
     },
   },
@@ -92,11 +94,14 @@ export default {
     remotive: {
       enabled: true,
       type: 'jobs',
-      everyHours: 6, // Remotive pide máx. 4 consultas al día; sus datos llegan con 24 h de retraso
+      categories: ['software-dev', 'design'],
+      // Remotive pide máx. 4 consultas al día (2 categorías × cada 12 h). Sus datos llegan con 24 h de retraso.
+      everyHours: 12,
     },
     remoteok: {
       enabled: true,
       type: 'jobs',
+      tags: ['react', 'javascript', 'frontend', 'design'],
     },
     weworkremotely: {
       enabled: true,
@@ -110,6 +115,7 @@ export default {
     jobicy: {
       enabled: true,
       type: 'jobs',
+      tags: ['react', 'frontend', 'javascript', 'designer'],
     },
     getonbrd: {
       enabled: true, // Get on Board: empleos tech en Latinoamérica, muchos en español

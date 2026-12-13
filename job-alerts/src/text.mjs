@@ -114,3 +114,15 @@ export function parseDate(value) {
   const d = new Date(s);
   return Number.isNaN(d.getTime()) ? null : d;
 }
+
+/** Quita parámetros de seguimiento (utm_*) de un enlace. */
+export function cleanUrl(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    for (const key of [...u.searchParams.keys()]) if (/^utm_/i.test(key)) u.searchParams.delete(key);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}

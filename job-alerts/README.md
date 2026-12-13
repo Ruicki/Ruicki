@@ -23,12 +23,12 @@ GitHub Actions (cada 2 h, gratis)
 
 | Fuente | Tipo | Qué trae | Nota |
 |---|---|---|---|
-| [Remotive](https://remotive.com) | Empleo | Remotos de todas las categorías | Se consulta cada 6 h (piden máx. 4 veces al día). Sus datos llegan con 24 h de retraso. |
-| [Remote OK](https://remoteok.com) | Empleo | Últimos remotos publicados | |
+| [Remotive](https://remotive.com) | Empleo | Remotos de software y diseño | Se consulta cada 12 h (piden máx. 4 consultas al día). Sus datos llegan con 24 h de retraso. |
+| [Remote OK](https://remoteok.com) | Empleo | Remotos por etiqueta (react, frontend, design…) | Etiquetas en `config.mjs` |
 | [We Work Remotely](https://weworkremotely.com) | Empleo | Front-end, Full-stack, Diseño | Categorías en `config.mjs` |
-| [Jobicy](https://jobicy.com) | Empleo | Últimos 100 remotos | |
+| [Jobicy](https://jobicy.com) | Empleo | Remotos por etiqueta | Etiquetas en `config.mjs` |
 | [Get on Board](https://www.getonbrd.com) | Empleo | Tech en Latinoamérica, mucho en español | Búsquedas en `config.mjs` |
-| [Freelancer.com](https://www.freelancer.com) | Freelance | Proyectos activos | Búsquedas en `config.mjs` |
+| [Freelancer.com](https://www.freelancer.com) | Freelance | Proyectos activos | Muestra el presupuesto en USD y descarta los de menos de 50 USD (`minBudgetUsd`) |
 | Reddit | Freelance | Publicaciones `[Hiring]` | Reddit a veces bloquea a GitHub Actions; desde tu PC suele funcionar |
 
 Si una fuente falla, las demás siguen funcionando. El resumen de cada ejecución en la pestaña **Actions** muestra el estado de cada una.

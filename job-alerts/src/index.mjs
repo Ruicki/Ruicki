@@ -87,10 +87,12 @@ async function main() {
       if (!DRY_RUN && cfg.everyHours && last && now - last < cfg.everyHours * HOUR - 10 * 60_000) {
         return { key, name, cfg, status: 'omitida', note: `se consulta cada ${cfg.everyHours} h` };
       }
-      const started = Date.now();
+      const warnings = [];
+      const ctx = { warn: (msg) => warnings.push(msg) };
       try {
-        const items = await SOURCES[key].fetch(cfg);
-        return { key, name, cfg, status: 'ok', items, ms: Date.now() - started };
+        const items = await SOURCES[key].fetch(cfg, ctx);
+        const note = warnings.length ? `falló en parte → ${warnings.join(' · ')}` : undefined;
+        return { key, name, cfg, status: 'ok', items, note };
       } catch (err) {
         return { key, name, cfg, status: 'error', error: err.message || String(err) };
       }
@@ -109,12 +111,18 @@ async function main() {
     r.total = r.items.length;
     r.matched = 0;
     r.fresh = 0;
+    r.rejected = {}; // motivo → cantidad, para entender por qué no coincide algo
+    r.matches = [];
 
     for (const item of r.items) {
       if (!item.title || !item.url || item.nativeId === undefined || item.nativeId === null) continue;
       const ev = evaluate(item, profile, { now, titleMustInclude: r.cfg.titleMustInclude || [] });
-      if (!ev.ok) continue;
+      if (!ev.ok) {
+        r.rejected[ev.reason] = (r.rejected[ev.reason] || 0) + 1;
+        continue;
+      }
       r.matched++;
+      r.matches.push(item);
 
       const id = `${r.key}:${item.nativeId}`;
       const fp = fingerprint(item);
@@ -255,13 +263,18 @@ function printDryRun(report, fresh, seeded, stateExisted) {
   console.log('\n🧪 Modo prueba: no se envía nada ni se guarda historial.');
   for (const r of report) {
     if (r.status === 'ok') {
-      const sample = r.items.find((i) => i.title && i.url);
+      const sample = r.matches[0] || r.items.find((i) => i.title && i.url);
       if (sample) {
-        console.log(`\n[${r.name}] ejemplo leído: ${describe(sample)}\n  ${sample.url}`);
+        const why = Object.entries(r.rejected)
+          .map(([reason, n]) => `${n} ${reason}`)
+          .join(', ');
+        const label = r.matches.length ? 'Ejemplo que coincide' : 'Ejemplo leído (no coincide)';
+        console.log(`\n[${r.name}] ${label}: ${describe(sample)}\n  ${sample.url}`);
+        if (why) console.log(`  descartadas: ${why}`);
         annotate(
           'notice',
           `${r.name}: ${r.total} ofertas, ${r.matched} coinciden`,
-          `Ejemplo: ${describe(sample)} ${sample.url}`,
+          `${label}: ${describe(sample)} ${sample.url}${why ? `\nDescartadas: ${why}` : ''}${r.note ? `\n${r.note}` : ''}`,
         );
       } else {
         annotate('warning', `${r.name}: 0 ofertas`, 'La fuente respondió pero no trajo ofertas.');
@@ -309,6 +322,7 @@ function checkSources(report) {
   const tried = report.filter((r) => r.status !== 'omitida');
   const failed = tried.filter((r) => r.status === 'error');
   for (const r of failed) if (!DRY_RUN) annotate('warning', `${r.name}: error`, r.error);
+  for (const r of tried) if (r.status === 'ok' && r.note && !DRY_RUN) annotate('warning', r.name, r.note);
   if (tried.length && failed.length === tried.length) {
     throw new Error('Todas las fuentes fallaron; revisa la conexión o los formatos de las APIs.');
   }

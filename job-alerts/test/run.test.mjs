@@ -68,15 +68,15 @@ test('primera ejecución: un solo mensaje de bienvenida con las coincidencias ac
   assert.ok(!msgs[0].message.includes('react-us-1003'), 'no debe incluir la oferta solo para USA');
   assert.ok(!msgs[0].message.includes('def456'), 'no debe incluir "[For Hire]"');
 
-  // Segunda ejecución sin cambios: nada que avisar y Remotive se omite (cada 6 h)
+  // Segunda ejecución sin cambios: nada que avisar y Remotive se omite (cada 12 h)
   const r2 = await run(ctx);
   assert.equal(r2.code, 0, r2.stderr);
   assert.equal((await sent(ctx)).length, 0);
   assert.match(r2.stdout, /Remotive\s+omitida/);
 
-  // Tercera: pasaron 7 h y Remotive trae una oferta nueva y otra repetida de otro sitio
+  // Tercera: pasaron 13 h y Remotive trae una oferta nueva y otra repetida de otro sitio
   const state = JSON.parse(await readFile(ctx.state, 'utf8'));
-  state.lastRun.remotive = new Date(Date.now() - 7 * 3_600_000).toISOString();
+  state.lastRun.remotive = new Date(Date.now() - 13 * 3_600_000).toISOString();
   await writeFile(ctx.state, JSON.stringify(state));
   const extra = [
     {
@@ -120,6 +120,9 @@ test('modo prueba: no envía ni guarda nada', async () => {
   assert.ok(!existsSync(ctx.state));
   assert.match(r.stdout, /Modo prueba/);
   assert.match(r.stdout, /\[Freelancer\] Landing page in Next\.js/);
+  // El proyecto de 600–1500 INR (≈ 18 USD) queda fuera por presupuesto bajo
+  assert.match(r.stdout, /\[Freelancer\][\s\S]*descartadas: 1 presupuesto bajo/);
+  assert.ok(!r.stdout.includes('Simple logo design'));
 });
 
 test('si una fuente falla, las demás siguen; si fallan todas, termina con error', async () => {
