@@ -1,0 +1,16 @@
+{
+  "name": "job-alerts-ntfy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alertas de vacantes y proyectos freelance enviadas al celular con ntfy",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "dry-run": "node src/index.mjs --dry-run",
+    "test:ntfy": "node src/index.mjs --test-ntfy",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
