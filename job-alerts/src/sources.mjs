@@ -117,9 +117,10 @@ export const SOURCES = {
               location: tag(e.raw, 'region') || tag(e.raw, 'country') || null,
               date: parseDate(e.date),
               salary: null,
-              tags: list(tag(e.raw, 'category')).concat(list(tag(e.raw, 'skills'))),
+              // Ojo: <category> es la del feed, no la del puesto, así que no se usa para filtrar
+              tags: list(tag(e.raw, 'skills')),
               description: stripHtml(e.description),
-              jobType: tag(e.raw, 'type'),
+              jobType: [tag(e.raw, 'type'), tag(e.raw, 'category')].filter(Boolean).join(' · '),
             };
           }),
         ctx,
@@ -174,24 +175,37 @@ export const SOURCES = {
         })),
         async (url) => {
           const data = await getJson(url);
-          return expectArray(data.data, 'data').map((j) => {
+          const jobs = expectArray(data.data, 'data').map((j) => {
             const a = j.attributes || {};
             const companyAttrs = a.company?.data?.attributes;
             const countries = list(a.countries);
-            const remote = a.remote === true || /remote/.test(a.remote_modality || '');
+            // remote_modality: fully_remote | remote_local (solo dentro del país) | hybrid | no_remote
+            const modality = a.remote_modality || (a.remote === true ? 'fully_remote' : 'no_remote');
+            const where = countries.join(', ');
+            const location =
+              modality === 'fully_remote'
+                ? ['Remoto', where].filter(Boolean).join(', ')
+                : modality === 'remote_local'
+                  ? `Remoto solo desde ${where || 'el país'}`
+                  : `${modality === 'hybrid' ? 'Híbrido' : 'Presencial'}${where ? ` en ${where}` : ''}`;
             return {
               nativeId: j.id,
               title: a.title,
               company: companyAttrs?.name || null,
               url: j.links?.public_url || a.public_url || `https://www.getonbrd.com/jobs/${j.id}`,
-              location: [remote ? 'Remoto' : null, ...countries].filter(Boolean).join(', ') || null,
+              location,
+              fullyRemote: modality === 'fully_remote',
               date: parseDate(a.published_at),
               salary: formatRange(a.min_salary, a.max_salary, { period: 'mes' }),
               tags: list(a.category_name),
               description: stripHtml(a.description || a.functions),
-              jobType: a.modality?.data?.attributes?.name,
+              jobType: modality,
             };
           });
+          // Con remoteOnly, solo pasan las 100% remotas o las que son en Panamá
+          return cfg.remoteOnly === false
+            ? jobs
+            : jobs.filter((j) => j.fullyRemote || /panam/i.test(j.location));
         },
         ctx,
       );

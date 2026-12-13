@@ -94,9 +94,8 @@ export default {
     remotive: {
       enabled: true,
       type: 'jobs',
-      categories: ['software-dev', 'design'],
-      // Remotive pide máx. 4 consultas al día (2 categorías × cada 12 h). Sus datos llegan con 24 h de retraso.
-      everyHours: 12,
+      // Su API pública devuelve pocas ofertas (≈12) y con 24 h de retraso; pide máx. 4 consultas al día.
+      everyHours: 6,
     },
     remoteok: {
       enabled: true,
@@ -121,6 +120,7 @@ export default {
       enabled: true, // Get on Board: empleos tech en Latinoamérica, muchos en español
       type: 'jobs',
       queries: ['react', 'frontend', 'javascript', 'diseñador'],
+      remoteOnly: true, // descarta presenciales, híbridas y "remoto solo desde Chile" (salvo Panamá)
     },
     freelancer: {
       enabled: true,
@@ -128,7 +128,9 @@ export default {
       queries: ['react', 'nextjs', 'landing page', 'logo design', 't-shirt design'],
     },
     reddit: {
-      enabled: true, // Reddit a veces bloquea a GitHub Actions; desde tu PC suele funcionar
+      // Reddit bloquea las consultas desde GitHub Actions (responde 429/404).
+      // Actívalo solo si corres el bot desde tu PC o un servidor propio.
+      enabled: false,
       type: 'gigs',
       subreddits: ['forhire', 'DesignJobs', 'HungryArtists', 'freelance_forhire'],
       titleMustInclude: ['hiring'], // solo publicaciones "[Hiring]", no "[For Hire]"

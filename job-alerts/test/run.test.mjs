@@ -29,6 +29,7 @@ function run(ctx, { args = [], env = {} } = {}) {
           NTFY_TOPIC: 'mi-topico-secreto',
           STATE_FILE: ctx.state,
           NTFY_LOG: ctx.log,
+          JOB_ALERTS_CONFIG: join(ROOT, 'test', 'test-config.mjs'),
           ...env,
         },
       },
@@ -67,6 +68,9 @@ test('primera ejecución: un solo mensaje de bienvenida con las coincidencias ac
   }
   assert.ok(!msgs[0].message.includes('react-us-1003'), 'no debe incluir la oferta solo para USA');
   assert.ok(!msgs[0].message.includes('def456'), 'no debe incluir "[For Hire]"');
+  assert.ok(!msgs[0].message.includes('presencial-theta'), 'no debe incluir empleos presenciales');
+  assert.ok(!msgs[0].message.includes('remoto-local-iota'), 'no debe incluir "remoto solo desde Chile"');
+  assert.ok(!msgs[0].message.includes('crm-lead'), 'la categoría del feed no cuenta como palabra clave');
 
   // Segunda ejecución sin cambios: nada que avisar y Remotive se omite (cada 12 h)
   const r2 = await run(ctx);
@@ -146,7 +150,7 @@ test('lo que excede maxPerRun llega en un resumen, y freelance puede ir a otro t
   const cfgFile = join(ctx.dir, 'config.mjs');
   await writeFile(
     cfgFile,
-    `import base from ${JSON.stringify(join(ROOT, 'config.mjs'))};
+    `import base from ${JSON.stringify(join(ROOT, 'test', 'test-config.mjs'))};
      export default { ...base, notify: { maxPerRun: 2 } };`,
   );
   // Historial vacío pero con todas las fuentes ya "conocidas" → todo cuenta como nuevo

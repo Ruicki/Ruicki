@@ -85,7 +85,16 @@ export function fixtures({ extraRemotive = [] } = {}) {
       <description>&lt;p&gt;Next.js &amp;amp; React&lt;/p&gt;</description>
       <pubDate>${new Date(Date.now() - 2 * 3_600_000).toUTCString()}</pubDate>
       <guid>https://weworkremotely.com/remote-jobs/epsilon-inc-front-end-engineer</guid>
-      <link>https://weworkremotely.com/remote-jobs/epsilon-inc-front-end-engineer</link>
+      <link>https://weworkremotely.com/remote-jobs/epsilon-inc-front-end-engineer?utm_source=rss&amp;utm_medium=feed</link>
+    </item>
+    <item>
+      <title>Bybit: Lifecycle CRM Lead</title>
+      <region>Anywhere in the World</region>
+      <category>Front-End Programming</category>
+      <description>CRM</description>
+      <pubDate>${new Date(Date.now() - 2 * 3_600_000).toUTCString()}</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/bybit-crm-lead</guid>
+      <link>https://weworkremotely.com/remote-jobs/bybit-crm-lead</link>
     </item>
   </channel>
 </rss>`,
@@ -131,6 +140,30 @@ export function fixtures({ extraRemotive = [] } = {}) {
           links: {
             public_url: 'https://www.getonbrd.com/jobs/programming/desarrollador-frontend-eta-remote',
           },
+        },
+        {
+          id: 'frontend-presencial-theta',
+          type: 'job',
+          attributes: {
+            title: 'Frontend Developer React',
+            remote: false,
+            remote_modality: 'no_remote',
+            countries: ['Chile'],
+            published_at: nowSec() - 7200,
+          },
+          links: { public_url: 'https://www.getonbrd.com/jobs/programming/frontend-presencial-theta' },
+        },
+        {
+          id: 'frontend-remoto-local-iota',
+          type: 'job',
+          attributes: {
+            title: 'Frontend Developer React',
+            remote: true,
+            remote_modality: 'remote_local',
+            countries: ['Chile'],
+            published_at: nowSec() - 7200,
+          },
+          links: { public_url: 'https://www.getonbrd.com/jobs/programming/frontend-remoto-local-iota' },
         },
       ],
       meta: { page: 1, per_page: 30, total_pages: 1 },
